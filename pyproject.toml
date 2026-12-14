@@ -1,0 +1,76 @@
+[build-system]
+requires = ["hatchling>=1.24.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "omni-cinema-studio"
+version = "2.0.0"
+description = "Style-agnostic micro-film director & 1080p FFmpeg mastering studio with interactive Web UI, 48-style visual gallery, zero-injection Chrome Side Panel, and portable Agent Skill."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [
+    { name = "Omni Cinema Studio Contributors" },
+]
+keywords = [
+    "video",
+    "cinema",
+    "storyboard",
+    "micro-film",
+    "ffmpeg",
+    "tts",
+    "chrome-extension",
+    "agent-skill",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Web Environment",
+    "Intended Audience :: Developers",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Multimedia :: Video",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+]
+dependencies = [
+    "edge-tts>=7.4.2",
+    "pillow>=11.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/junbaor/omni-cinema-studio"
+Repository = "https://github.com/junbaor/omni-cinema-studio"
+Issues = "https://github.com/junbaor/omni-cinema-studio/issues"
+Changelog = "https://github.com/junbaor/omni-cinema-studio/blob/main/CHANGELOG.md"
+
+[project.scripts]
+omni-cinema = "omni_cinema.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/omni_cinema"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src",
+    "/chrome-extension",
+    "/skill",
+    "/scripts",
+    "/README.md",
+    "/LICENSE",
+    "/CHANGELOG.md",
+    "/CONTRIBUTING.md",
+    "/SECURITY.md",
+    "/pyproject.toml",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

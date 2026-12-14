@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Omni Cinema Companion</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-row">
+      <div class="brand">Omni Cinema 侧边栏</div>
+      <div class="brand-right">
+        <a id="wizard-link" class="mini-link hidden" target="_blank" rel="noreferrer">新建向导 ↗</a>
+        <a id="hub-link" class="mini-link hidden" target="_blank" rel="noreferrer">大屏工作台 ↗</a>
+        <span class="safe-pill" title="不向任何网页注入脚本或自动点击">零注入</span>
+      </div>
+    </div>
+
+    <div class="conn-row">
+      <input id="server-url" type="text" value="http://127.0.0.1:8765" placeholder="http://127.0.0.1:8765 / 局域网 / Tailscale" />
+      <button id="btn-connect" class="btn primary" type="button">连接</button>
+    </div>
+
+    <div id="project-switcher-row" class="switcher-row hidden">
+      <select id="project-select" aria-label="切换项目"></select>
+      <button id="btn-refresh-projects" class="btn sm" type="button">刷新</button>
+    </div>
+
+    <div class="status-row">
+      <span id="status-text" class="status">未连接 Omni Cinema 服务</span>
+      <div class="status-actions">
+        <button id="btn-toggle-flow-bind" class="link-btn hidden" type="button">绑定链接</button>
+        <a id="flow-link" class="flow-link hidden" target="_blank" rel="noreferrer">打开工具 ↗</a>
+      </div>
+    </div>
+
+    <div id="flow-bind-row" class="flow-bind-row hidden">
+      <input id="flow-url-input" type="text" placeholder="粘贴 Flow 项目链接或 ID" />
+      <button id="btn-bind-flow" class="btn primary sm" type="button">保存</button>
+    </div>
+  </header>
+
+  <section id="project-banner" class="project-banner hidden">
+    <div class="banner-top">
+      <div id="project-title" class="project-title"></div>
+      <a id="project-console-link" class="mini-link hidden" target="_blank" rel="noreferrer">本片大屏 ↗</a>
+    </div>
+    <div class="banner-meta">
+      <span id="project-spec"></span>
+      <span id="progress-badge" class="prog">0/0</span>
+    </div>
+    <div class="tabs">
+      <button class="tab" data-tab="anchors" type="button">① 视觉资产 <span id="tab-badge-anchors" class="tab-badge">0/0</span></button>
+      <button class="tab active" data-tab="shots" type="button">② 分镜制作 <span id="tab-badge-shots" class="tab-badge">0/0</span></button>
+      <button class="tab" data-tab="assemble" type="button">③ 配音合成 <span id="tab-badge-assemble" class="tab-badge">待合成</span></button>
+    </div>
+    <div id="shots-toolbar" class="sub-toolbar hidden">
+      <label class="filter-only">
+        <input type="checkbox" id="chk-pending-only" />
+        <span>仅看未上传</span>
+      </label>
+      <button id="btn-quick-ingest" class="btn sm hidden" type="button">从下载目录归档</button>
+    </div>
+  </section>
+
+  <main id="content" class="content">
+    <div class="empty-state">
+      <p><strong>Omni Cinema Companion v2.0</strong></p>
+      <p>1. 在本机终端运行 <code>omni-cinema serve</code>（默认 8765 端口）。</p>
+      <p>2. 点上方「连接」，即可在任意视频生成网站旁对照分镜、复制图词、拖拽归档并一键合成 1080p 成片。</p>
+    </div>
+  </main>
+
+  <div id="lightbox" class="lightbox hidden">
+    <img id="lb-img" src="" alt="" />
+    <div id="lb-cap" class="lb-cap"></div>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="sidepanel_render.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>

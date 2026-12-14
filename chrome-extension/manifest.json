@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "Omni Cinema Companion",
+  "version": "2.0.0",
+  "description": "Zero-injection Chrome Side Panel for Omni Cinema Studio: open-style CinemaScript v2 workflow, 4-type visual anchors, drag-drop upload & take history, frame chaining, TTS/BGM controls, and 1080p film assembly.",
+  "permissions": [
+    "sidePanel",
+    "storage"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1/*",
+    "http://localhost/*",
+    "http://192.168.*/*",
+    "http://100.*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "打开 Omni Cinema 导演侧边栏",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

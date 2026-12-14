@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-package:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Set up Node.js (for JS syntax gate)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: uv sync --extra dev
+
+      - name: Run test suite & security/distribution gates
+        run: uv run pytest -v
+
+      - name: Build distribution artifacts & verify wheel assets
+        run: |
+          uv run python scripts/build_dist.py --out-dir dist
+          uv run python - <<'PY'
+          import zipfile
+          from pathlib import Path
+          from omni_cinema.style_catalog import STYLE_INSPIRATION_CHIPS
+
+          wheels = list(Path("dist").glob("*.whl"))
+          assert len(wheels) == 1, f"Expected 1 wheel, got {wheels}"
+          with zipfile.ZipFile(wheels[0]) as zf:
+              previews = sorted(
+                  n for n in zf.namelist()
+                  if n.startswith("omni_cinema/web/style_previews/") and n.endswith(".jpg")
+              )
+          expected = sorted(
+              f"omni_cinema/web/style_previews/{item['id']}.jpg"
+              for item in STYLE_INSPIRATION_CHIPS
+          )
+          assert previews == expected, f"Wheel preview mismatch: {len(previews)} vs {len(expected)}"
+          print(f"Verified {len(previews)} bundled style previews in {wheels[0].name}")
+          PY

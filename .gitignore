@@ -1,0 +1,31 @@
+# Python & virtual environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Build & distribution artifacts
+dist/
+build/
+
+# Local workspaces, secrets & runtime state
+workspace/
+.env
+.env.*
+*.local.json
+settings.json
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo

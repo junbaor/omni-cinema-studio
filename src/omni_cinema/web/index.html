@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Omni Cinema Studio · 开放风格微电影工作台</title>
+  <link rel="stylesheet" href="/web/styles.css" />
+</head>
+<body>
+  <div class="film-grain" aria-hidden="true"></div>
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <a href="#/" class="brand-lockup" id="nav-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="2.5"></rect>
+            <path d="M7 4v16M17 4v16M2 9h5M17 9h5M2 15h5M17 15h5"></path>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">Omni Cinema Studio</span>
+          <span class="brand-sub">开放风格微电影导演台</span>
+        </span>
+      </a>
+
+      <nav class="header-actions" aria-label="全局操作">
+        <button class="btn ghost" id="btn-nav-home" type="button">全部项目</button>
+        <button class="btn ghost" id="btn-open-import" type="button">导入标准剧本</button>
+        <button class="btn ghost" id="btn-open-settings" type="button">模型与环境</button>
+        <button class="btn primary" id="btn-nav-wizard" type="button">新建作品向导</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="app-root" class="app-main" aria-live="polite"></main>
+
+  <!-- Quick JSON Import Modal -->
+  <div id="modal-import" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-import-title">
+    <div class="modal-panel modal-lg">
+      <div class="modal-head">
+        <div>
+          <h2 id="modal-import-title">导入标准剧本 JSON</h2>
+        </div>
+        <button class="icon-btn" data-close-modal="modal-import" type="button" aria-label="关闭">&times;</button>
+      </div>
+      <div class="modal-body">
+        <textarea id="quick-import-text" class="code-textarea" rows="12" placeholder='粘贴标准 CinemaScript JSON（包含 title、style、anchors、shots）...'></textarea>
+        <div id="quick-import-preview" class="validation-box hidden"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn ghost" id="btn-quick-validate" type="button">校验格式</button>
+        <button class="btn primary" id="btn-quick-create" type="button">解析并创建项目</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Optional LLM & Environment Settings Modal -->
+  <div id="modal-settings" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-settings-title">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div>
+          <h2 id="modal-settings-title">模型与环境</h2>
+        </div>
+        <button class="icon-btn" data-close-modal="modal-settings" type="button" aria-label="关闭">&times;</button>
+      </div>
+      <div class="modal-body stack-md">
+        <div class="field-group">
+          <label class="field-label">快捷端点</label>
+          <div class="chip-row" id="llm-presets">
+            <button class="chip" type="button" data-base="https://api.openai.com/v1" data-model="gpt-4.1-mini">OpenAI</button>
+            <button class="chip" type="button" data-base="https://api.deepseek.com/v1" data-model="DeepSeek-flash">DeepSeek</button>
+            <button class="chip" type="button" data-base="https://generativelanguage.googleapis.com/v1beta/openai" data-model="gemini-2.5-flash">Gemini OpenAI 端点</button>
+            <button class="chip" type="button" data-base="http://127.0.0.1:11434/v1" data-model="qwen2.5:14b">本地 Ollama</button>
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="cfg-base-url">API Base URL</label>
+          <input id="cfg-base-url" class="input" type="text" placeholder="https://api.deepseek.com/v1" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="cfg-model">Model</label>
+          <input id="cfg-model" class="input" type="text" placeholder="DeepSeek-flash / gemini-2.5-flash" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="cfg-api-key">API Key</label>
+          <input id="cfg-api-key" class="input" type="password" placeholder="留空保持当前密钥" />
+          <div id="cfg-key-hint" class="field-hint"></div>
+        </div>
+        <div id="cfg-test-result" class="validation-box hidden"></div>
+        <div class="env-card" id="settings-env-info"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn ghost danger-text" id="btn-clear-llm-key" type="button">清除密钥</button>
+        <button class="btn" id="btn-test-llm" type="button">测试连接</button>
+        <button class="btn primary" id="btn-save-settings" type="button">保存配置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Lightbox -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true">
+    <div class="lightbox-inner">
+      <img id="lb-img" src="" alt="" />
+      <div id="lb-cap" class="lightbox-cap"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="/web/api.js"></script>
+  <script src="/web/wizard_ui.js"></script>
+  <script src="/web/studio_ui.js"></script>
+  <script src="/web/app.js"></script>
+</body>
+</html>
