@@ -1,36 +1,42 @@
 #!/usr/bin/env python3
-# [INPUT]: 依赖 Pillow ImageDraw/ImageFont 与操作系统字体路径（macOS / Linux / Windows）
-# [OUTPUT]: 提供跨平台中文字体加载器 load_cjk_font 与避免孤字和行首标点的平衡断行器 wrap_cjk_mixed
+# [INPUT]: 依赖 Pillow ImageFont 与操作系统字体路径（含可选 OMNI_CINEMA_FONT_PATH 环境变量覆盖）
+# [OUTPUT]: 提供跨平台简体中文字体加载器 load_cjk_font（指定 TTC 简体索引）与平衡断行器 wrap_cjk_mixed
 # [POS]: src/omni_cinema 排版基础层，被字幕渲染与 1080p 封面渲染共同调用
 # [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 
 from __future__ import annotations
 
+import os
 import re
 from pathlib import Path
 from typing import Any
 
 from PIL import ImageFont
 
-SERIF_FONT_CANDIDATES = [
-    "/System/Library/Fonts/Supplemental/Songti.ttc",
-    "/System/Library/Fonts/STSong.ttf",
-    "/usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc",
-    "/usr/share/fonts/noto-cjk/NotoSerifCJK-Regular.ttc",
-    "C:/Windows/Fonts/simsun.ttc",
-    "/System/Library/Fonts/PingFang.ttc",
-    "/System/Library/Fonts/STHeiti Medium.ttc",
-    "/Library/Fonts/Arial Unicode.ttf",
+SERIF_FONT_CANDIDATES: list[tuple[str, int]] = [
+    ("/System/Library/Fonts/Supplemental/Songti.ttc", 1),
+    ("/System/Library/Fonts/Supplemental/Songti.ttc", 0),
+    ("/System/Library/Fonts/STSong.ttf", 0),
+    ("/usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc", 2),
+    ("/usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc", 0),
+    ("/usr/share/fonts/noto-cjk/NotoSerifCJK-Regular.ttc", 0),
+    ("C:/Windows/Fonts/simsun.ttc", 0),
+    ("/System/Library/Fonts/Hiragino Sans GB.ttc", 2),
+    ("/System/Library/Fonts/STHeiti Medium.ttc", 1),
+    ("/Library/Fonts/Arial Unicode.ttf", 0),
 ]
 
-SANS_FONT_CANDIDATES = [
-    "/System/Library/Fonts/PingFang.ttc",
-    "/System/Library/Fonts/STHeiti Medium.ttc",
-    "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
-    "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc",
-    "C:/Windows/Fonts/msyh.ttc",
-    "/System/Library/Fonts/Supplemental/Songti.ttc",
-    "/Library/Fonts/Arial Unicode.ttf",
+SANS_FONT_CANDIDATES: list[tuple[str, int]] = [
+    ("/System/Library/Fonts/Hiragino Sans GB.ttc", 2),
+    ("/System/Library/Fonts/Hiragino Sans GB.ttc", 0),
+    ("/System/Library/Fonts/PingFang.ttc", 0),
+    ("/System/Library/Fonts/STHeiti Medium.ttc", 1),
+    ("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", 2),
+    ("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", 0),
+    ("/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc", 0),
+    ("C:/Windows/Fonts/msyh.ttc", 0),
+    ("/System/Library/Fonts/Supplemental/Songti.ttc", 1),
+    ("/Library/Fonts/Arial Unicode.ttf", 0),
 ]
 
 _TOKEN_RE = re.compile(r"[A-Za-z0-9_'-]+|\s+|.")
@@ -39,12 +45,18 @@ _PREFERRED_BREAKS = ("：", "，", "！", "。", "？", "；", "·", "—", ":")
 
 
 def load_cjk_font(font_style: str, size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
-    """Load the best available serif or sans CJK font across macOS/Linux/Windows."""
+    """Load the best available Simplified Chinese serif or sans font across macOS/Linux/Windows."""
+    override = os.environ.get("OMNI_CINEMA_FONT_PATH", "").strip()
+    if override and Path(override).exists():
+        try:
+            return ImageFont.truetype(override, size)
+        except OSError:
+            pass
     candidates = SANS_FONT_CANDIDATES if (font_style or "").lower() == "sans" else SERIF_FONT_CANDIDATES
-    for candidate in candidates:
+    for candidate, idx in candidates:
         if Path(candidate).exists():
             try:
-                return ImageFont.truetype(candidate, size)
+                return ImageFont.truetype(candidate, size, index=idx)
             except OSError:
                 continue
     return ImageFont.load_default()

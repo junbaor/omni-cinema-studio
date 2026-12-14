@@ -218,3 +218,11 @@ def test_wizard_streaming_thinking_and_content_events():
     finally:
         server.shutdown()
         server.server_close()
+
+
+def test_cjk_font_loader_prefers_simplified_chinese_not_heiti_tc():
+    from omni_cinema.text_layout import load_cjk_font
+
+    f_sans = load_cjk_font("sans", 24)
+    family = f_sans.getname()[0] if hasattr(f_sans, "getname") else ""
+    assert family != "Heiti TC", f"Unexpected Traditional Chinese fallback font: {family}"
